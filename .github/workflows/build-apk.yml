@@ -9,7 +9,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.5'
@@ -22,10 +21,7 @@ jobs:
           printf '%s\n' '<manifest xmlns:android="http://schemas.android.com/apk/res/android">' '  <uses-permission android:name="android.permission.INTERNET"/>' '  <application android:label="本地AI助手" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:usesCleartextTraffic="true">' '    <activity android:name=".MainActivity" android:exported="true">' '      <intent-filter>' '        <action android:name="android.intent.action.MAIN"/>' '        <category android:name="android.intent.category.LAUNCHER"/>' '      </intent-filter>' '    </activity>' '  </application>' '</manifest>' > app/src/main/AndroidManifest.xml
           printf '%s\n' 'package com.example.localai;' 'import android.app.Activity;' 'import android.os.Bundle;' 'import android.webkit.CookieManager;' 'import android.webkit.WebSettings;' 'import android.webkit.WebView;' 'import android.webkit.WebViewClient;' 'public class MainActivity extends Activity {' '  private WebView webView;' '  @Override protected void onCreate(Bundle savedInstanceState) {' '    super.onCreate(savedInstanceState);' '    webView = new WebView(this);' '    WebSettings s = webView.getSettings();' '    s.setJavaScriptEnabled(true);' '    s.setDomStorageEnabled(true);' '    CookieManager cm = CookieManager.getInstance();' '    cm.setAcceptCookie(true);' '    cm.setAcceptThirdPartyCookies(webView, true);' '    webView.setWebViewClient(new WebViewClient());' '    setContentView(webView);' '    webView.loadUrl("https://chat.deepseek.com");' '  }' '  @Override public void onBackPressed() {' '    if (webView.canGoBack()) webView.goBack(); else super.onBackPressed();' '  }' '}' > app/src/main/java/com/example/localai/MainActivity.java
       - name: Build
-        run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platforms;android-34" "build-tools;34.0.0" >/dev/null || true
-          gradle assembleDebug --no-daemon
+        run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug
